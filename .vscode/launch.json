@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "StockFlow WPF",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "StockFlow: Build",
+      "program": "${workspaceFolder}/src/StockFlow.Desktop/bin/Debug/net10.0-windows10.0.19041.0/StockFlow.Desktop.dll",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole"
+    }
+  ]
+}

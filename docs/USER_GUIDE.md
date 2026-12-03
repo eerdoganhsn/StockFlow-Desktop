@@ -1,0 +1,10 @@
+# User guide
+
+Use the sidebar to switch modules. The tables load 50 records at a time. Enter a name, SKU, reference or other relevant value using the search field. The refresh button reloads the selected view. Use `Ctrl+F` or `F2` to focus search. Press Enter to search across modules. In POS, Enter scans the entered SKU or barcode and Ctrl+Enter searches across modules. Related controls enable authorized operations after selecting a record.
+
+- **Catalog** creates or edits records and archives them by clearing Active. Duplicate starts a new product with blank identifiers. Use Labels PDF to print a sheet in Code 128, EAN-13, or QR format. Download import templates for products, partners and opening stock. Fill the headers as provided. Use dot decimals in CSV. Review the import preview before confirming.
+- **Inventory** shows warehouse stock, movement history, transfers and counts. Approve reserves, dispatch removes and receive adds transfer stock. Stock counts require a value for each captured product and will reject stale snapshots.
+- **POS** accepts SKU or barcode input and Enter. Press F4 or use the search button beside the customer label to find an active customer by name or account code. Use F8 to hold a sale and F9 or F10 to open checkout. Use the warehouse selector before building the cart. Double-click cart entries to edit quantities. Checkout supports mixed payments and credit sales. Resume a saved draft from Sales Orders.
+- **Purchasing** creates drafts, sends orders and receives full or partial quantities. Use the original purchase receipt or sale posting when returning items.
+- **Finance** creates payment and refund records and exports statements. The dashboard shows figures by currency. Reports support date filters and downloadable files. Open exported PDFs in the system viewer to preview and print.
+- **Administration** manages role grants, users, company settings and backups. Use the user button to change your password. The English/Turkish and theme selectors operate on the current desktop session. Some report headings and validation details use English.

@@ -1,0 +1,68 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "StockFlow: Restore",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "restore",
+        "StockFlow.sln"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "StockFlow: Build",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "StockFlow.sln"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "StockFlow: Run",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src/StockFlow.Desktop"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "StockFlow: Test",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "StockFlow.sln"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "StockFlow: Apply migrations",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "scripts/migrate.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "StockFlow: Publish Windows executable",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "scripts/publish.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

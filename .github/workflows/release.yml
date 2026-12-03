@@ -1,0 +1,95 @@
+name: Package Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag such as v1.0.0
+        required: true
+        type: string
+      create_draft:
+        description: Create a GitHub draft release after packaging
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  sql-server:
+    runs-on: ubuntu-latest
+    env:
+      STOCKFLOW_SQL_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/StockFlow.IntegrationTests -c Release
+  windows:
+    runs-on: windows-latest
+    needs: sql-server
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify package version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content src/StockFlow.Desktop/StockFlow.Desktop.csproj
+          if ($env:RELEASE_TAG -cne "v$($project.Project.PropertyGroup.Version)") {
+            throw 'The release tag must match the desktop project version.'
+          }
+      - run: dotnet build StockFlow.sln -c Release
+      - run: dotnet test tests/StockFlow.UnitTests -c Release --no-build
+      - run: ./scripts/publish.ps1
+      - name: Install the Inno Setup build tool
+        shell: pwsh
+        run: |
+          $compilers = @(
+            "$env:ProgramFiles/Inno Setup 7/ISCC.exe",
+            "${env:ProgramFiles(x86)}/Inno Setup 7/ISCC.exe",
+            "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
+          )
+          if (!($compilers | Where-Object { Test-Path -LiteralPath $_ })) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup setup failed on the runner.' }
+          }
+      - run: ./scripts/package-release.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stockflow-release
+          path: artifacts/release/
+          if-no-files-found: error
+  draft-release:
+    if: inputs.create_draft
+    runs-on: ubuntu-latest
+    needs: windows
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: stockflow-release
+          path: release
+      - name: Verify and attach release assets to a draft
+        run: |
+          ( cd release && sha256sum --check SHA256SUMS.txt )
+          gh release create "$RELEASE_TAG" release/* --draft --verify-tag --title "StockFlow Desktop $RELEASE_TAG" --notes-file RELEASE_NOTES.md
